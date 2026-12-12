@@ -111,7 +111,7 @@ function logAnswer(){
   const oral=q.type==='interview',score=oral?sess.bits.filter(Boolean).length:null;
   const ok=oral?score===4:q.answer===sess.chosen;
   const days=oral?(score===4?7:score>=2?3:1):(!ok||sess.unsure)?1:7;
-  const a={uid:idgen(),id:q.id,role:s.role,time:Date.now(),type:q.type,ok,score,unsure:!!sess.unsure,choice:sess.chosen,due:today(days),title:q.title,answer:oral?s.drafts[q.id]?.text||'':q.options[sess.chosen],key:oral?'':q.options[q.answer],version:s.version};
+  const a={uid:idgen(),id:q.id,role:q.role==='base'?s.role:q.role,time:Date.now(),type:q.type,ok,score,unsure:!!sess.unsure,choice:sess.chosen,due:today(days),title:q.title,answer:oral?s.drafts[q.id]?.text||'':q.options[sess.chosen],key:oral?'':q.options[q.answer],version:s.version};
   s.attempts.push(a);sess.results.push(a);last[q.id]=a;
   if(oral)s.drafts[q.id]={text:'',time:Date.now()};
   save()

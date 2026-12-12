@@ -2,7 +2,7 @@
 const fileButton=(action,t,ic,accept)=>`<label class="outline fileBtn">${ico(ic,17)}${t}<input type="file" data-file="${action}" accept="${accept}"></label>`;
 const row=(action,title,info,ic)=>`<button class="menuRow" data-a="${action}">${ico(ic)}<span>${title}<small>${esc(info)}</small></span>${ico('ChevronRight',18)}</button>`;
 function installInfo(){
-  const entry=new URL('./',location.href).href;
+  const entry=page==='path8'?pathEntry:new URL('./',location.href).href;
   popup('安装到手机',`<div class="phoneInfo">
     <img src="${esc(phoneQR(entry))}" alt="手机扫码进入一题两练"><p class="copy">用手机浏览器扫码，或直接打开<a target="_blank" rel="noreferrer" href="${esc(entry)}">练习网址</a>。首次打开需要联网，无需登录。</p>
     </div><h3>iPhone</h3><p class="copy">在 Safari 里点分享，选择「添加到主屏幕」。如有「作为网页 App 打开」，请开启。</p>
@@ -13,8 +13,9 @@ function installInfo(){
 function settings(){
   popup('设置与备份',`${row('install','手机安装',statusText()+' · 查看安装方式','Smartphone')}
     ${row('updates','题库管理',s.core.length+' 道内置题 · '+s.extra.length+' 道导入题','Database')}
-    ${row('export','导出学习备份',s.backup?'上次导出于 '+today(0,s.backup):'包含学习记录、收藏、笔记、草稿和导入题','Download')}
-    <h3>合并其他设备的进度</h3><p class="copy">备份文件含个人答案，请妥善保存。导入后按作答编号去重，当前练习位置仍以这台设备为准。</p>
+    ${row('pathsync','同步进度','用进度码合并八周计划的打卡','RefreshCw')}
+    ${row('export','导出学习备份',s.backup?'上次导出于 '+today(0,s.backup):'包含打卡、答题记录、收藏、笔记、草稿和导入题','Download')}
+    <h3>合并其他设备的进度</h3><p class="copy">备份文件含个人答案，请妥善保存。导入时合并打卡，按作答编号去重，当前练习位置仍以这台设备为准。</p>
     ${fileButton('backup','选择备份文件','Upload','.json')}
     <p class="hint">学习数据保存在当前浏览器。清理网站数据、换机或更换网址前请先导出。题库联网更新时只取回题目，不发送你的答案。</p>
     <a href="lucide-license.txt" target="_blank" class="tiny">Lucide 图标许可</a> · <a href="yao-license.txt" target="_blank" class="tiny">开源面试题许可</a> · <a class="tiny" href="qr-license.txt" target="_blank">二维码许可</a>`)
@@ -124,7 +125,7 @@ async function loadOnline(){
 
 function exportData(){
   const {attempts,notes,drafts,stars,extra}=s;
-  const backup={format:'dual-v1',attempts,notes,drafts,stars,extra};
+  const backup={format:'dual-v1',attempts,notes,drafts,stars,extra,path8:planState()};
   if(extra.some(q=>q.id.startsWith('yao-')))backup.license=yaoLicense;
   download('一题两练-'+today()+'.json',backup);
   s.backup=Date.now();save();modal.close();render();toast('已生成备份，请保存文件')
@@ -156,8 +157,8 @@ function importBackup(data){
       out[id]={time:Math.max(v.time,old.time),text:!old.text||v.text.includes(old.text)?v.text:old.text+'\n\n【其他设备】\n'+v.text};changes++
     }
   }
-  confirmDialog('合并学习备份？',`新增 ${added.length} 条作答、${merged.size-s.extra.length} 道题，合并 ${changes} 条收藏、笔记或草稿。重复记录会跳过，冲突文本保留两份。`,()=>{
-    Object.assign(s,parts);s.attempts=s.attempts.concat(added);s.extra=[...merged.values()];save();reindex();render();toast('已合并备份')
+  confirmDialog('合并学习备份？',`新增 ${pathAdded(data.path8)} 天打卡、${added.length} 条作答、${merged.size-s.extra.length} 道题，合并 ${changes} 条收藏、笔记或草稿。重复记录会跳过，冲突文本保留两份。`,()=>{
+    restorePlan(data.path8);Object.assign(s,parts);s.attempts=s.attempts.concat(added);s.extra=[...merged.values()];save();reindex();render();toast('已合并备份')
   },'合并备份')
 }
 document.addEventListener('change',async e=>{

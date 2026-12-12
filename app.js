@@ -1,4 +1,9 @@
 'use strict';
+const lastStudyTab='study-tab@'+new URL('./',location.href).pathname;
+function initialStudyTab(){
+  if(location.pathname.endsWith('/plan.html')||location.hash.startsWith('#p='))return 'path8';
+  try{return localStorage.getItem(lastStudyTab)==='path8'?'path8':'home'}catch{return 'home'}
+}
 const main=$('#main'),topbar=$('#top'),modal=$('#modal');
 const ico=(name,size=20)=>`<svg aria-hidden="true" class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${glyphs[name]||''}</svg>`;
 const btn=(action,text,icon='',cls='',other='')=>`<button type="button" data-a="${esc(action)}" class="${cls}" ${other}>${icon?ico(icon,18):''}${text}</button>`;
@@ -9,8 +14,8 @@ const icons={quiz:'BookOpen',case:'Workflow',interview:'Mic'};
 const titles={quiz:'知识速练',case:'场景实战',interview:'模拟面试'};
 const stars=[['due','到期复习','Clock3','green'],['wrong','错题本','BookMarked','red'],['star','我的收藏','Star','amber'],['note','我的笔记','NotebookPen','blue']];
 const filters={due,wrong,star:q=>isStar(q.id),note:q=>hasNote(q.id),new:q=>!progress(q),done:progress};
-const tabs=[['home','练习台','LayoutGrid'],['bank','题库','BookOpen'],['oral','模拟面试','Mic'],['review','复习本','NotebookText']];
-let page='home',special='type',filter={},query='',toastId,confirmAct,more=false;
+const tabs=[['path8','学习路线','GraduationCap'],['home','练习台','LayoutGrid'],['bank','题库','BookOpen'],['oral','模拟面试','Mic'],['review','复习本','NotebookText']];
+let page=initialStudyTab(),special='type',filter={},query='',toastId,confirmAct,more=false;
 const panelNames={home:'今日练习',bank:'全部题库',oral:'模拟面试',review:'复习本'};
 const statusText=()=>localFile?'本地版':offlineReady?'离线就绪':navigator.onLine?'在线':'离线中';
 const niceDate=t=>new Date(t).toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'}).replace(/周|星期/,' · $&');
@@ -35,6 +40,7 @@ function rolePicker(){
   return `<div class="seg roles" role="group" aria-label="练习岗位">${['dev','pm'].map((r,i)=>btn('role:'+r,i?'AI 产品经理':'Agent 开发',i?'BriefcaseBusiness':'CodeXml',s.role===r?'selected':'','aria-pressed="'+(s.role===r)+'"')).join('')}</div>`
 }
 function navigate(to,opts={}){
+  if(to!=='session')try{localStorage.setItem(lastStudyTab,to)}catch{}
   stopClock();modal.close();page=to;query='';filter=opts;more=false;
   if(to==='review'&&!opts.tab)filter.tab='due';
   if(to==='oral')filter.type='interview';
@@ -42,6 +48,7 @@ function navigate(to,opts={}){
 }
 function render(){
   header();
+  if(page==='path8'){try{localStorage.setItem(lastStudyTab,page)}catch{}return showPath()}
   if(page==='session'){showPractice();return}
   main.innerHTML=`<div class="wrap"><div class="headline"><div><h1>${panelNames[page]}</h1>${page==='home'?`<span class="date">${ico('CalendarDays',16)}${niceDate(Date.now())}</span>`:''}</div>${rolePicker()}</div>
   ${newCore?`<div class="strip">新版内置题库已就绪 ${btn('updates','查看更新','RefreshCw','link')}</div>`:''}
@@ -194,7 +201,7 @@ function finishView(){
     <div class="metrics">${tests.length?`<div><b>${accuracy(tests)}</b>选择题正确率</div>`:''}
      ${oral.length?`<div><b>${oral.reduce((n,x)=>n+x.score,0)} / ${4*oral.length}</b>面试自评要点</div>`:''}
      <div><b>${retry.length}</b>需加强</div></div>
-    <div class="actions">${btn('home','返回练习台','','outline')}${retry.length?btn('retry','再练薄弱题','RotateCcw','primary'):btn('bank','继续选题','BookOpen','primary')}</div>
+    <div class="actions">${returnPage==='path8'||/^第 \d+ [·] (配套练习|产品选练)$/.test(se.name)?btn('path8','返回学习路线','','outline'):btn('home','返回练习台','','outline')}${retry.length?btn('retry','再练薄弱题','RotateCcw','primary'):btn('bank','继续选题','BookOpen','primary')}</div>
     <div class="summaryList">${a.map(historyRow).join('')}</div></section></div>`
 }
 function historyRow(a){
@@ -212,6 +219,7 @@ function historyPage(){
 function practiceAction(a,v){
   const se=current(),list=scope();
   switch(a){
+    case 'pathsync':case 'readcode':case 'copycode':case 'practicepath':case 'extendpath':case 'pickweek':case 'skipto':case 'completepath':pathStep(a,v);return;
     case 'special':special=v;home();return;
     case 'role':if(v!==s.role){s.role=v;save();navigate(page)}return;
     case 'pair':confirmDialog('双岗对练 · 差旅助手','同一条报销规则答错了，开发工程师怎么排查，产品经理怎么决定是否上线？分别练两个岗位的场景题和面试题，共 4 道。',()=>{

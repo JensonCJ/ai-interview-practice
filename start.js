@@ -29,13 +29,22 @@ async function init(){
     const pack=localFile&&window.embedded?window.embedded:await coreVersion();
     s.core=validate(pack.questions,'core');s.version=pack.version;save()
   }
-  recoverText();reindex();render();
+  recoverText();reindex();planState();render();
+  receivePathCode();window.addEventListener('hashchange',receivePathCode);
   if(localFile)return;
   if('serviceWorker' in navigator){
     navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(reg=>{
-      const channel=new MessageChannel();
-      channel.port1.onmessage=e=>{offlineReady=!!e.data;refreshStatus()};
-      reg.active.postMessage('ready',[channel.port2])
+      const testCache=()=>{
+        const channel=new MessageChannel();
+        channel.port1.onmessage=e=>{
+          channel.port1.close();
+          if(e.data==='course-ready'){offlineReady=true;refreshStatus()}
+          else if(e.data===true&&navigator.onLine&&!reg.installing&&!reg.waiting)reg.update().catch(()=>{})
+        };
+        reg.active?.postMessage('ready',[channel.port2])
+      };
+      navigator.serviceWorker.addEventListener('controllerchange',testCache);
+      testCache()
     }).catch(()=>{offlineReady=false;refreshStatus()})
   }
   if(prior&&navigator.onLine)coreVersion().then(obj=>{
