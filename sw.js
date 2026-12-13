@@ -1,6 +1,6 @@
 const PREFIX='dual-practice@'+self.registration.scope+'#';
-const VERSION=PREFIX+'1.1.0';
-const files=['./','plan.html','course.js?v=1.1.0','ui.css?v=1.1.0','store.js?v=1.1.0','app.js?v=1.1.0','sources.js?v=1.1.0','start.js?v=1.1.0','sheet.js','yao.js','graphics.js','manifest.webmanifest','icon-192.png','icon-512.png','mask.png','apple.png','mark.svg','art.svg','phone-qr.js','qr-license.txt','qrcode-terminal-license.txt','lucide-license.txt','yao-license.txt','bank.json'];
+const VERSION=PREFIX+'1.2.0';
+const files=['./','plan.html','course.js?v=1.2.0','ui.css?v=1.2.0','store.js?v=1.2.0','app.js?v=1.2.0','sources.js?v=1.2.0','start.js?v=1.2.0','sheet.js','yao.js','graphics.js','manifest.webmanifest','icon-192.png','icon-512.png','mask.png','apple.png','mark.svg','art.svg','phone-qr.js','qr-license.txt','qrcode-terminal-license.txt','lucide-license.txt','yao-license.txt','bank.json'];
 const local=new Set(files.map(f=>new URL(f,self.registration.scope).href));
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const cache=await caches.open(VERSION);
@@ -17,7 +17,7 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
   await self.clients.claim()
 })()));
 self.addEventListener('message',e=>{
-  if(e.data==='ready')e.waitUntil(caches.open(VERSION).then(c=>c.keys()).then(ks=>e.ports[0].postMessage(ks.length>=files.length?'course-ready':false)))
+  if(e.data==='ready')e.waitUntil(caches.open(VERSION).then(c=>c.keys()).then(ks=>e.ports[0].postMessage(ks.length>=files.length?'study-ready':false)))
 });
 self.addEventListener('fetch',e=>{
   const req=e.request,url=new URL(req.url);

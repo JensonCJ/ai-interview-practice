@@ -41,6 +41,7 @@ function rolePicker(){
 }
 function navigate(to,opts={}){
   if(to!=='session')try{localStorage.setItem(lastStudyTab,to)}catch{}
+  if(to==='path8'&&page==='session')afterDailyQuiz();
   stopClock();modal.close();page=to;query='';filter=opts;more=false;
   if(to==='review'&&!opts.tab)filter.tab='due';
   if(to==='oral')filter.type='interview';

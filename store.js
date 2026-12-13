@@ -75,11 +75,14 @@ function writeText(field,id){
   save(()=>{try{if(localStorage.getItem(key)===data)localStorage.removeItem(key)}catch{}})
 }
 function recoverText(){
-  for(const field of ['notes','drafts'])try{
+  if(!s.study)s.study={};
+  for(const field of ['notes','drafts','study'])try{
     const item=JSON.parse(localStorage.getItem('dual-pending@'+new URL('./',location.href).pathname+'-'+field));
     if(!item||!allowedID(item.id)||typeof item.text!=='string'||!Number.isFinite(item.time))continue;
     if((s[field][item.id]?.time||0)<item.time){
-      s[field][item.id]={text:item.text,time:item.time};writeText(field,item.id)
+      if(field==='study')s.study=mergeStudy({[item.id]:item});
+      else s[field][item.id]={text:item.text,time:item.time};
+      writeText(field,item.id)
     }else localStorage.removeItem('dual-pending@'+new URL('./',location.href).pathname+'-'+field)
   }catch{}
 }

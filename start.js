@@ -38,8 +38,8 @@ async function init(){
         const channel=new MessageChannel();
         channel.port1.onmessage=e=>{
           channel.port1.close();
-          if(e.data==='course-ready'){offlineReady=true;refreshStatus()}
-          else if(e.data===true&&navigator.onLine&&!reg.installing&&!reg.waiting)reg.update().catch(()=>{})
+          if(e.data==='study-ready'){offlineReady=true;refreshStatus()}
+          else if(e.data&&navigator.onLine&&!reg.installing&&!reg.waiting)reg.update().catch(()=>{})
         };
         reg.active?.postMessage('ready',[channel.port2])
       };

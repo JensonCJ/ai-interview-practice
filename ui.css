@@ -287,3 +287,51 @@ dialog::backdrop{background:#0f2a3070;backdrop-filter:blur(3px)}
 .trail .weekfoot button{min-height:40px}
 @media(max-width:820px){.trl-total .syncbtn{margin:0}.trailmenu .weekfoot{display:block}.trailmenu{flex-wrap:nowrap}#chooseweek{min-width:0;flex:1;font-size:1rem}.weekfoot button{gap:4px;white-space:nowrap}.trail-top{gap:4px;margin-bottom:10px}}
 @media(max-width:360px){.pathentry{flex-direction:column}.pathentry input{min-height:43px}.weekfoot button svg{display:none}#chooseweek{padding-left:6px}.dailybox{padding-inline:12px}}
+
+.tr-hero.goal{padding:18px 22px;border-radius:15px}
+.tr-hero.goal summary{display:flex;gap:12px;align-items:center;list-style:none;font-size:1.08rem}
+.goal summary::-webkit-details-marker{display:none}
+.goal summary span{font-size:.92rem;color:#cafce9;flex:none}
+.goal summary svg{margin-left:auto}
+.goal[open] summary svg{transform:rotate(90deg)}
+.goal[open] p{margin-top:9px}
+.lessonNav{display:grid;grid-template-columns:repeat(4,1fr);margin-top:19px;background:#eff4f4;border-radius:13px;gap:4px;padding:4px}
+.lessonNav button{display:flex;align-items:center;gap:6px;min-height:44px;color:#445b62;border-radius:10px}
+.lessonNav button b{font-weight:550}
+.lessonNav button span{font-size:.79rem}
+.lessonNav button:hover{background:#e0ebe9}
+.lessonNav [aria-pressed=true],.lessonNav [aria-pressed=true]:hover{background:#fff;box-shadow:0 1px 5px #0237341e;color:#056658}
+.selfstudy{line-height:1.75;font-size:1rem;overflow-wrap:anywhere;min-width:0}
+.selfstudy h3{font-size:1.05rem;margin:20px 0 7px;color:var(--dark)}
+.selfstudy p{color:#334b55;margin:6px 0 12px}
+.selfstudy .lessonbody,.coach p{white-space:pre-wrap}
+.worked{background:#f2f7f7;border-radius:13px;overflow:hidden;margin:16px 0 0}
+.worked>div,.worked b,.trylab{display:flex;align-items:center;gap:7px}
+.worked>div{justify-content:space-between;padding:4px 15px;color:#275453;font-size:.91rem;border-bottom:1px solid #dfe9e7}
+.worked button,.trylab button,#decision .link{min-height:38px}
+.selfstudy pre{font: .925rem/1.72 Consolas,monospace;white-space:pre-wrap;word-break:break-word;border-radius:10px;color:#153e40;margin:0;padding:13px 16px}
+.selfstudy p.lessonTip{color:var(--sub);font-size:.9rem;margin:15px 0 0}
+.selfstudy .nextlesson{margin-top:18px}
+.selfstudy .steps{list-style:none;padding:0;counter-reset:stage;display:grid;gap:11px;margin:16px 0 20px}
+.steps li{display:flex;gap:10px;align-items:flex-start;counter-increment:stage;white-space:pre-wrap}
+.steps li::before{content:counter(stage);color:var(--dark);background:#dcf4ed;flex:none;border-radius:8px;width:25px;height:25px;text-align:center;font-size:.9rem;font-weight:600}
+.coach,.worknote{padding:11px 15px;border-radius:12px;background:#f2f7f7;margin:14px 0 0}
+.coach summary,.worknote summary{font-weight:550;color:var(--green);font-size:.94rem}
+.coach p{margin:10px 0 0}
+.worknote{background:transparent;border:1px solid var(--line);margin-top:19px}
+.worknote small{color:var(--sub)}
+.worknote textarea{display:block;line-height:1.6}
+.confirmLearn{display:flex;gap:10px;align-items:flex-start;margin:7px 0;cursor:pointer}
+.confirmLearn input{margin:5px 0 0;accent-color:var(--green)}
+.trylab{gap:16px;flex-wrap:wrap;margin:9px 0 0}
+.selfstudy .speakPrompt{background:#e9f6f1;border-radius:10px;color:#104f47;font-weight:550;padding:15px 17px}
+.selfstudy .taskqs{margin:15px 0 18px;gap:11px}
+#decision{padding:16px 19px;border:1px solid #cbdfdb;border-radius:14px}
+#decision h3{margin:0 0 8px}
+#decision pre{background:#11383e;color:#e0fff3;margin:10px 0 13px}
+#decision .choices{display:flex;gap:10px;margin-top:9px}
+#decision .choices button{flex:1}
+#decision [aria-pressed=true]{background:var(--mint);color:var(--dark);border-color:#75b0a6}
+#decision .judge p{margin:12px 0 0}
+@media(max-width:1050px){.lessonNav button{flex-direction:column;gap:1px;line-height:1.45;padding:5px 0}}
+@media(max-width:820px){.tr-hero.goal{padding:14px 16px}.tr-hero.goal summary{font-size:1rem;gap:10px}.trail-grid{gap:0}.trailwork{margin-top:11px}.lessonNav{gap:2px;margin-top:13px}.selfstudy h3{margin-top:16px}.selfstudy pre{font-size:.86rem;padding:12px}.lessonNav b{font-size:.95rem}.lessonNav button span{font-size:.76rem}.trylab{gap:12px}.dailybox{margin-top:11px;scroll-margin-top:12px}.selfstudy .taskqs>div{flex-wrap:wrap}.selfstudy .steps{gap:9px}#decision{padding:13px}#decision .choices button{font-size:.92rem;padding-inline:6px}}

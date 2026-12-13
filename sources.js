@@ -125,7 +125,7 @@ async function loadOnline(){
 
 function exportData(){
   const {attempts,notes,drafts,stars,extra}=s;
-  const backup={format:'dual-v1',attempts,notes,drafts,stars,extra,path8:planState()};
+  const backup={format:'dual-v1',attempts,notes,drafts,stars,extra,path8:planState(),study:s.study};
   if(extra.some(q=>q.id.startsWith('yao-')))backup.license=yaoLicense;
   download('一题两练-'+today()+'.json',backup);
   s.backup=Date.now();save();modal.close();render();toast('已生成备份，请保存文件')
@@ -157,7 +157,8 @@ function importBackup(data){
       out[id]={time:Math.max(v.time,old.time),text:!old.text||v.text.includes(old.text)?v.text:old.text+'\n\n【其他设备】\n'+v.text};changes++
     }
   }
-  confirmDialog('合并学习备份？',`新增 ${pathAdded(data.path8)} 天打卡、${added.length} 条作答、${merged.size-s.extra.length} 道题，合并 ${changes} 条收藏、笔记或草稿。重复记录会跳过，冲突文本保留两份。`,()=>{
+  parts.study=mergeStudy(data.study);
+  confirmDialog('合并学习备份？',`新增 ${pathAdded(data.path8)} 天打卡、${added.length} 条作答、${merged.size-s.extra.length} 道题，合并 ${changes} 条收藏、笔记或草稿。同时合并课程笔记和自检。重复记录会跳过，冲突文本保留两份。`,()=>{
     restorePlan(data.path8);Object.assign(s,parts);s.attempts=s.attempts.concat(added);s.extra=[...merged.values()];save();reindex();render();toast('已合并备份')
   },'合并备份')
 }
